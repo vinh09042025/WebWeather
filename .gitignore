@@ -1,0 +1,47 @@
+# ========== Build output ==========
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# ========== .NET ==========
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.dll
+*.exe
+*.pdb
+
+# ========== NuGet ==========
+**/packages/*
+*.nupkg
+.nuget/
+**/[Pp]ackages/
+
+# ========== IDE - JetBrains Rider / Visual Studio ==========
+.idea/
+.vs/
+*.rsuser
+*.sln.iml
+
+# ========== Database file ==========
+*.db
+*.db-shm
+*.db-wal
+
+# ========== OS files ==========
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========== Claude / Agents ==========
+.agents/
+.claude/
+skills-lock.json
+
+# ========== User secrets / env ==========
+*.env
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json

@@ -1,0 +1,30 @@
+@page
+@model WebWeather.Pages.HistoryModel
+@{
+    ViewData["Title"] = "Lịch sử tìm kiếm";
+}
+
+<h1 class="display-4">Lịch sử tìm kiếm</h1>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Thành phố</th>
+                <th>Nhiệt độ</th>
+                <th>Trạng thái</th>
+                <th>Thời gian</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.SearchHistory) {
+                <tr>
+                    <td>@item.CityName</td>
+                    <td>@item.Temperature°C</td>
+                    <td>@item.WeatherDescription</td>
+                    <td>@item.SearchedAt.ToString("HH:mm dd/MM/yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

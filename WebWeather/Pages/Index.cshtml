@@ -1,0 +1,47 @@
+@page
+@model WebWeather.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dự báo thời tiết";
+}
+
+<div class="container mt-4">
+    <h1 class="display-4 text-center mb-4">Dự báo thời tiết</h1>
+    <form method="get" class="row justify-content-center mb-5">
+        <div class="col-md-6 input-group">
+            <input type="text" name="City" class="form-control" placeholder="Nhập tên thành phố" value="@Model.City" required />
+            <button class="btn btn-primary" type="submit">Tìm kiếm</button>
+        </div>
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage)) {
+        <div class="alert alert-danger text-center" role="alert">
+            @Model.ErrorMessage
+        </div>
+    }
+    else if (Model.Weather != null) {
+        var weather = Model.Weather;
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-body text-center">
+                        <h3 class="card-title mb-3">@weather.CityName</h3>
+                        @if (weather.Weather != null && weather.Weather.Any()) {
+                            var icon = weather.Weather.First().Icon;
+                            var iconUrl = $"https://openweathermap.org/img/wn/{icon}@2x.png";
+                            <img src="@iconUrl" alt="weather icon" class="mb-3" />
+                        }
+                        <h4 class="display-4 mb-3">@weather.Main.Temperature.ToString("0.0")°C</h4>
+                        <p class="mb-1"><strong>Độ ẩm:</strong> @weather.Main.Humidity% </p>
+                        <p class="mb-1"><strong>Trạng thái:</strong> @weather.Weather?.FirstOrDefault()?.Description</p>
+                    </div>
+                </div>
+                @if (Model.Recommendation != null) {
+                    <div class="alert alert-info d-flex align-items-center justify-content-center mt-4">
+                        <i class="bi @Model.Recommendation.Icon me-2" style="font-size:1.5rem;"></i>
+                        <span>@Model.Recommendation.Message</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
