@@ -4,44 +4,155 @@
     ViewData["Title"] = "Dự báo thời tiết";
 }
 
-<div class="container mt-4">
-    <h1 class="display-4 text-center mb-4">Dự báo thời tiết</h1>
-    <form method="get" class="row justify-content-center mb-5">
-        <div class="col-md-6 input-group">
-            <input type="text" name="City" class="form-control" placeholder="Nhập tên thành phố" value="@Model.City" required />
-            <button class="btn btn-primary" type="submit">Tìm kiếm</button>
-        </div>
-    </form>
+<div class="flex flex-col gap-6 h-full">
 
-    @if (!string.IsNullOrEmpty(Model.ErrorMessage)) {
-        <div class="alert alert-danger text-center" role="alert">
-            @Model.ErrorMessage
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-semibold">Weather Pro</h1>
+            <p class="text-white/70">@DateTime.Now.ToString("dddd, dd/MM/yyyy")</p>
+        </div>
+
+        <form method="get" class="flex items-center">
+            <input type="text" name="City" placeholder="Tìm thành phố..."
+                   value="@Model.City"
+                   class="glass px-4 py-2 rounded-full outline-none placeholder-white/60 focus:ring-2 focus:ring-white/30 text-white bg-transparent"/>
+            <button type="submit" class="ml-2 glass p-2 rounded-full hover:bg-white/20 transition">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <!-- Error -->
+        <div class="glass rounded-3xl p-8 flex items-center gap-4">
+            <i data-lucide="alert-circle" class="text-red-400 w-10 h-10"></i>
+            <p class="text-red-300 text-lg">@Model.ErrorMessage</p>
         </div>
     }
-    else if (Model.Weather != null) {
+    else if (Model.Weather != null)
+    {
         var weather = Model.Weather;
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card shadow-sm">
-                    <div class="card-body text-center">
-                        <h3 class="card-title mb-3">@weather.CityName</h3>
-                        @if (weather.Weather != null && weather.Weather.Any()) {
-                            var icon = weather.Weather.First().Icon;
-                            var iconUrl = $"https://openweathermap.org/img/wn/{icon}@2x.png";
-                            <img src="@iconUrl" alt="weather icon" class="mb-3" />
-                        }
-                        <h4 class="display-4 mb-3">@weather.Main.Temperature.ToString("0.0")°C</h4>
-                        <p class="mb-1"><strong>Độ ẩm:</strong> @weather.Main.Humidity% </p>
-                        <p class="mb-1"><strong>Trạng thái:</strong> @weather.Weather?.FirstOrDefault()?.Description</p>
+        var icon = weather.Weather?.FirstOrDefault()?.Icon ?? "01d";
+        var iconUrl = $"https://openweathermap.org/img/wn/{icon}@4x.png";
+        var desc = weather.Weather?.FirstOrDefault()?.Description ?? "";
+
+        <div class="flex gap-6 flex-1">
+
+            <!-- Left Column -->
+            <div class="flex-1 flex flex-col gap-6">
+
+                <!-- Big Card -->
+                <div class="glass rounded-3xl p-8 flex justify-between items-center hover-scale">
+                    <div>
+                        <p class="text-white/60 text-sm mb-2">Hiện tại</p>
+                        <h2 class="text-7xl font-bold">@weather.Main.Temperature.ToString("0")°</h2>
+                        <p class="text-white/70 mt-2 capitalize">@desc</p>
+                        <p class="text-white/50 text-sm mt-1">
+                            H: @weather.Main.TempMax.ToString("0")° · L: @weather.Main.TempMin.ToString("0")°
+                        </p>
+                    </div>
+                    <div>
+                        <img src="@iconUrl" alt="weather icon" class="w-28 h-28 drop-shadow-lg"/>
                     </div>
                 </div>
-                @if (Model.Recommendation != null) {
-                    <div class="alert alert-info d-flex align-items-center justify-content-center mt-4">
-                        <i class="bi @Model.Recommendation.Icon me-2" style="font-size:1.5rem;"></i>
-                        <span>@Model.Recommendation.Message</span>
+
+                <!-- Info Cards -->
+                <div class="grid grid-cols-4 gap-4">
+
+                    <div class="glass p-4 rounded-2xl hover-scale">
+                        <div class="flex items-center gap-2 text-white/60 text-sm mb-1">
+                            <i data-lucide="droplets" class="w-4 h-4"></i>
+                            <span>Độ ẩm</span>
+                        </div>
+                        <h3 class="text-xl font-semibold">@weather.Main.Humidity%</h3>
+                        <div class="w-full h-1 bg-white/20 rounded mt-2">
+                            <div class="h-full bg-blue-400 rounded" style="width: @(weather.Main.Humidity)%"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-4 rounded-2xl hover-scale">
+                        <div class="flex items-center gap-2 text-white/60 text-sm mb-1">
+                            <i data-lucide="wind" class="w-4 h-4"></i>
+                            <span>Gió</span>
+                        </div>
+                        <h3 class="text-xl font-semibold">@weather.Wind.Speed.ToString("0.0") m/s</h3>
+                    </div>
+
+                    <div class="glass p-4 rounded-2xl hover-scale">
+                        <div class="flex items-center gap-2 text-white/60 text-sm mb-1">
+                            <i data-lucide="thermometer" class="w-4 h-4"></i>
+                            <span>Cảm giác</span>
+                        </div>
+                        <h3 class="text-xl font-semibold">@weather.Main.FeelsLike.ToString("0")°C</h3>
+                    </div>
+
+                    <div class="glass p-4 rounded-2xl hover-scale">
+                        <div class="flex items-center gap-2 text-white/60 text-sm mb-1">
+                            <i data-lucide="gauge" class="w-4 h-4"></i>
+                            <span>Áp suất</span>
+                        </div>
+                        <h3 class="text-xl font-semibold">@weather.Main.Pressure hPa</h3>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="w-[280px] glass rounded-3xl p-5 flex flex-col justify-between">
+
+                <div>
+                    <h3 class="font-semibold mb-2">@weather.CityName, @weather.Sys.Country</h3>
+                    <div class="flex items-center justify-center my-4">
+                        <img src="@iconUrl" alt="weather icon" class="w-20 h-20"/>
+                    </div>
+
+                    <div class="space-y-4 mt-4">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-white/60">Nhiệt độ</span>
+                            <span class="font-semibold">@weather.Main.Temperature.ToString("0.0")°C</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-white/60">Cảm giác như</span>
+                            <span class="font-semibold">@weather.Main.FeelsLike.ToString("0.0")°C</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-white/60">Độ ẩm</span>
+                            <span class="font-semibold">@weather.Main.Humidity%</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-white/60">Tốc độ gió</span>
+                            <span class="font-semibold">@weather.Wind.Speed.ToString("0.0") m/s</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-white/60">Áp suất</span>
+                            <span class="font-semibold">@weather.Main.Pressure hPa</span>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Recommendation != null)
+                {
+                    <div class="glass rounded-xl p-4 mt-4 text-center">
+                        <p class="text-sm text-white/90">@Model.Recommendation.Message</p>
                     </div>
                 }
             </div>
         </div>
     }
+    else
+    {
+        <!-- Empty State -->
+        <div class="glass rounded-3xl p-16 flex flex-col items-center justify-center text-center flex-1">
+            <i data-lucide="cloud-sun" class="w-20 h-20 text-yellow-300 mb-6"></i>
+            <h2 class="text-3xl font-bold mb-2">Weather Pro</h2>
+            <p class="text-white/60 text-lg">Nhập tên thành phố để xem thông tin thời tiết</p>
+        </div>
+    }
+
 </div>
+
+@section Scripts {
+    <script>lucide.createIcons();</script>
+}
